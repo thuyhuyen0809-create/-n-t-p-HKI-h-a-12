@@ -6,12 +6,14 @@ import {
   ChevronDown,
   ChevronRight,
   Copy,
+  Download,
   GitBranch,
   Search,
 } from 'lucide-react';
 import { CHAPTERS, LESSON_NOTES } from '../data/curriculum';
 import { CHAPTER_MINDMAPS, MindmapNode, mindmapNodeToText } from '../data/mindmaps';
 import { ChapterId } from '../types/chemistry';
+import { downloadStandaloneHtml } from '../utils/exportHtml';
 
 interface TheoryAndMindmapViewProps {
   selectedChapter: ChapterId | 'all';
@@ -102,6 +104,7 @@ export function TheoryAndMindmapView({
 }: TheoryAndMindmapViewProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [exportedId, setExportedId] = useState<string | null>(null);
   const [textViewMode, setTextViewMode] = useState<'tree' | 'plain'>('tree');
 
   const allMindmapNodeIds = useMemo(() => {
@@ -139,6 +142,12 @@ export function TheoryAndMindmapView({
     } catch {
       // Clipboard fallback ignored safely
     }
+  };
+
+  const handleExportHtml = (targetChapter: ChapterId | 'all') => {
+    downloadStandaloneHtml(targetChapter);
+    setExportedId(targetChapter);
+    setTimeout(() => setExportedId(null), 2000);
   };
 
   const filteredLessons = useMemo(() => {
@@ -238,15 +247,29 @@ export function TheoryAndMindmapView({
           </div>
 
           {mode === 'lessons' ? (
-            <div className="relative w-full md:w-72">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Tìm ester, glucose, amino acid..."
-                className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-sky-600"
-              />
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative w-full sm:w-64">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Tìm ester, glucose, amino acid..."
+                  className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-sky-600"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => handleExportHtml(selectedChapter)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-sky-700 hover:bg-sky-800 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {exportedId === selectedChapter ? (
+                  <Check className="w-3.5 h-3.5" />
+                ) : (
+                  <Download className="w-3.5 h-3.5" />
+                )}
+                {exportedId === selectedChapter ? 'Đã tải .html' : 'Xuất file .html'}
+              </button>
             </div>
           ) : (
             <div className="flex flex-wrap items-center gap-2">
@@ -301,6 +324,18 @@ export function TheoryAndMindmapView({
                 {copiedId === 'all' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 {copiedId === 'all' ? 'Đã sao chép' : 'Sao chép toàn bộ'}
               </button>
+              <button
+                type="button"
+                onClick={() => handleExportHtml(selectedChapter)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-sky-700 hover:bg-sky-800 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {exportedId === selectedChapter ? (
+                  <Check className="w-3.5 h-3.5" />
+                ) : (
+                  <Download className="w-3.5 h-3.5" />
+                )}
+                {exportedId === selectedChapter ? 'Đã tải .html' : 'Xuất file .html'}
+              </button>
             </div>
           )}
         </div>
@@ -322,18 +357,32 @@ export function TheoryAndMindmapView({
                     <h2 className="font-display text-xl font-bold text-slate-900">{mindmap.title}</h2>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => handleCopyMindmap(mindmap.chapterId, plainText)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg self-start sm:self-auto cursor-pointer"
-                  >
-                    {copiedId === mindmap.chapterId ? (
-                      <Check className="w-3.5 h-3.5 text-emerald-600" />
-                    ) : (
-                      <Copy className="w-3.5 h-3.5" />
-                    )}
-                    {copiedId === mindmap.chapterId ? 'Đã sao chép' : 'Sao chép sơ đồ'}
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                    <button
+                      type="button"
+                      onClick={() => handleCopyMindmap(mindmap.chapterId, plainText)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer"
+                    >
+                      {copiedId === mindmap.chapterId ? (
+                        <Check className="w-3.5 h-3.5 text-emerald-600" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" />
+                      )}
+                      {copiedId === mindmap.chapterId ? 'Đã sao chép' : 'Sao chép sơ đồ'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleExportHtml(mindmap.chapterId)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 rounded-lg cursor-pointer"
+                    >
+                      {exportedId === mindmap.chapterId ? (
+                        <Check className="w-3.5 h-3.5 text-emerald-600" />
+                      ) : (
+                        <Download className="w-3.5 h-3.5" />
+                      )}
+                      {exportedId === mindmap.chapterId ? 'Đã tải .html' : 'Tải .html'}
+                    </button>
+                  </div>
                 </div>
 
                 {textViewMode === 'tree' ? (

@@ -1,19 +1,20 @@
 import { useState } from 'react';
-import { ArrowRight, BookOpen, CheckCircle2, FlaskConical, Layers, ClipboardCheck } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, CheckCircle2, Download, FlaskConical, Layers, ClipboardCheck } from 'lucide-react';
 import { CHAPTERS, LESSON_NOTES } from '../data/curriculum';
 import { FLASHCARDS } from '../data/flashcards';
 import { MCQ_QUESTIONS, SHORT_ANSWER_QUESTIONS, TRUE_FALSE_QUESTIONS } from '../data/questions';
 import { AppTab, ChapterId, StudyProgress } from '../types/chemistry';
+import { downloadStandaloneHtml } from '../utils/exportHtml';
+import heroLabImage from '../assets/images/hero_chemistry_lab_1797217147286.jpg';
 
 interface OverviewSectionProps {
   progress: StudyProgress;
   onNavigate: (tab: AppTab, options?: { chapterId?: ChapterId; theoryMode?: 'lessons' | 'mindmap' }) => void;
 }
 
-const HERO_IMAGE_PATH = '/src/assets/images/hero_chemistry_lab_1797217147286.jpg';
-
 export function OverviewSection({ progress, onNavigate }: OverviewSectionProps) {
   const [imgError, setImgError] = useState(false);
+  const [exportedAll, setExportedAll] = useState(false);
 
   const totalLessons = LESSON_NOTES.length;
   const completedLessons = progress.completedLessonIds.length;
@@ -64,7 +65,7 @@ export function OverviewSection({ progress, onNavigate }: OverviewSectionProps) 
           {!imgError ? (
             <div className="relative flex-1 min-h-[240px]">
               <img
-                src={HERO_IMAGE_PATH}
+                src={heroLabImage}
                 alt="Minh họa bộ thí nghiệm pin điện hóa Zn-Cu và bình tam giác dung dịch Hóa học 12"
                 referrerPolicy="no-referrer"
                 onError={() => setImgError(true)}
@@ -146,13 +147,27 @@ export function OverviewSection({ progress, onNavigate }: OverviewSectionProps) 
               Bám sát sách giáo khoa Hóa học 12 Kết nối tri thức từ Chương 1 đến Chương 4 và Bài 15.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('simulations')}
-            className="text-sm font-semibold text-sky-700 hover:text-sky-800 whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Mở phòng mô phỏng tương tác →
-          </button>
+          <div className="flex flex-wrap items-center gap-4 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                downloadStandaloneHtml('all');
+                setExportedAll(true);
+                setTimeout(() => setExportedAll(false), 2000);
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {exportedAll ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Download className="w-3.5 h-3.5" />}
+              {exportedAll ? 'Đã tải file .html' : 'Xuất tài liệu .html'}
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('simulations')}
+              className="text-sm font-semibold text-sky-700 hover:text-sky-800 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Mở phòng mô phỏng tương tác →
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

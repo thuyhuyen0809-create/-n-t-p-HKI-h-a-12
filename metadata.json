@@ -1,0 +1,6 @@
+{
+  "name": "Hóa Học 12 · Ôn Thi Học Kì I (KNTT)",
+  "description": "Ứng dụng ôn tập trọng tâm, mô phỏng thí nghiệm tương tác, thẻ ghi nhớ và đề thi thử Học kì I Hóa học 12 Kết nối tri thức (Chương 1 đến Chương 4 và Bài 15).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
